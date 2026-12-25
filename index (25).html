@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#1C2143;color:#EEF0FB;font:15px sans-serif}
+#pages{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
+section{flex:0 0 100%;box-sizing:border-box;padding:12px 18px 40px;overflow-y:auto;scroll-snap-align:start}
+button,textarea{font:inherit;color:inherit;background:#2B3160;border:0;border-radius:12px;min-height:44px;box-sizing:border-box}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row>span{flex:1}.row>button{min-width:60px}
+.wide{width:100%;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid div{background:#151935;border-radius:12px;padding:8px;font-size:12px}.grid b{display:block;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal button{padding:0;min-height:52px}
+#dial{display:block;width:calc(100% + 28px);max-width:460px;margin:0 -14px;touch-action:none}
+#sheet{position:fixed;inset:0;background:#1C2143;padding:18px;overflow:auto}textarea{width:100%;height:160px;padding:10px}
+#tab{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:8px;background:#151935;font-size:13px}
+</style>
+<div id="pages"><section id="p0"></section><section id="p1"></section><section id="p2"></section></div><div id="tab"></div><div id="sheet" hidden></div>
+<script>
+const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),COL={A:'#7CC4FF',B:'#FF8FA3',C:'#B9E36B'};
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const shift=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+let D;try{D=JSON.parse(localStorage.getItem('v2'))}catch(e){}
+D=D||{night:{},nap:{},day:{},t:[420,540],on:false};
+let today=iso(new Date()),date=today,kind='night',cur,month=today.slice(0,7),drag=null,pick;
+const hm=m=>m==null?'--:--':pad(m/60|0)+':'+pad(m%60),len=e=>(e.w-e.s+1440)%1440,dur=m=>(m/60|0)+'h'+pad(Math.round(m%60));
+function store(){localStorage.setItem('v2',JSON.stringify(D));window.Android&&Android.sync(Object.keys(D.night).join(),D.t[0],D.t[1],D.on)}
+function load(){cur={...(D[kind][date]||{s:null,w:null})};dial()}
+function pt(m,r){const a=m/1440*2*Math.PI;return[180+r*Math.sin(a),180-r*Math.cos(a)]}
+function arc(e,c){if(e.s==null||e.w==null)return'';const a=pt(e.s,128),b=pt(e.w,128);return`<path d="M${a} A128 128 0 ${len(e)>720?1:0} 1 ${b}" fill="none" stroke="${c}" stroke-width="30"/>`}
+function txt(y,t,s,c){return`<text x="180" y="${y}" font-size="${s}" fill="${c||'#EEF0FB'}" text-anchor="middle">${t}</text>`}
+function stats(){
+  const iv=[];for(const k of['night','nap'])for(const d in D[k]){const e=D[k][d],base=Date.parse(d+'T00:00Z')/60000;const a=k=='nap'?base+e.s:base+e.w-len(e);iv.push([a,a+len(e)])}
+  const asleep=t=>iv.some(i=>t>=i[0]&&t<i[1]);
+  const days=[...Array(7)].map((_,i)=>shift(today,i-6)).filter(d=>D.night[d]);
+  const tot=d=>len(D.night[d])+(D.nap[d]?len(D.nap[d]):0),med=a=>{if(!a.length)return'--';a.sort((x,y)=>x-y);const i=a.length>>1;return dur(a.length%2?a[i]:(a[i-1]+a[i])/2)};
+  let same=0,n=0;for(const d of days)if(days.includes(shift(d,1))){const st=Date.parse(d+'T00:00Z')/60000-360;for(let t=st;t<st+1440;t+=5){n++;if(asleep(t)==asleep(t+1440))same++}}
+  const duty=days.filter(d=>D.day[d]?.duty),other=days.filter(d=>!D.day[d]?.duty);
+  const tile=(a,b)=>`<div>${a}<b>${b}</b></div>`;
+  return`<p>Last 7 days</p><div class="grid">${tile('Regularity (estimate)',n?Math.round(200*same/n-100):'--')}${tile('Median sleep per 24 h',med(days.map(tot)))}${tile('Days with 7 h or more',days.filter(d=>tot(d)>=420).length+' of '+days.length)}${tile('Duty / other median',med(duty.map(tot))+' / '+med(other.map(tot)))}</div>`;
+}
+function dial(){
+  const c=kind=='night'?'#F2B35E':'#5FD0C5',other=kind=='night'?'nap':'night';
+  let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c);
+  for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="#8C93C4"/>`;
+  for(let h=0;h<24;h++){const p=pt(h*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="#B9BEE0" text-anchor="middle">${pad(h)}</text>`}
+  for(const k of['s','w'])if(cur[k]!=null){const p=pt(cur[k],128);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#EEF0FB"/>`}
+  const full=cur.s!=null&&cur.w!=null;
+  s+=txt(138,new Date(date+'T12:00').toDateString().slice(0,10),17)+txt(182,full?dur(len(cur)):'--',38,c)+txt(212,cur.s==null?'Tap ring: sleep start':hm(cur.s)+' to '+hm(cur.w),cur.s==null?13:20)+txt(238,cur.s==null?'':cur.w==null?'Tap ring: wake':D[kind][date]&&D[kind][date].s==cur.s&&D[kind][date].w==cur.w?'Saved':'Not saved',13);
+  $('p0').innerHTML=`<div class="row"><button onclick="go(-1)">‹</button><span style="text-align:center">${date==today?'Today':date}</span><button onclick="go(1)">›</button></div><svg id="dial" viewBox="0 0 360 360">${s}</svg><div class="row">${['night','nap'].map(k=>`<button style="flex:1;${k==kind?'background:'+c+';color:#1C2143':''}" onclick="kind='${k}';load()">${k=='night'?'Night':'Nap'}</button>`).join('')}</div><button class="wide" style="background:${c};color:#1C2143;font-weight:700" onclick="save()">Save ${kind}</button>${D[kind][date]?'<button class="wide" onclick="del()">Delete this '+kind+'</button>':''}${stats()}`;
+  const el=$('dial'),min=e=>{const r=el.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y)*360/r.width;return[(Math.round((Math.atan2(x,-y)/(2*Math.PI)*1440+1440)/15)*15)%1440,d]};
+  el.onpointerdown=e=>{const[m,d]=min(e);if(d<100||d>156)return;const near=k=>cur[k]!=null&&Math.min(len({s:cur[k],w:m}),len({s:m,w:cur[k]}))<=45;
+    if(near('w'))drag='w';else if(near('s'))drag='s';else if(cur.s==null){cur.s=m;dial()}else if(cur.w==null){cur.w=m;dial()}};
+  el.onpointermove=e=>{pick=min(e)[0]};
+}
+document.addEventListener('pointermove',e=>{const el=$('dial');if(!drag||!el)return;const r=el.getBoundingClientRect(),m=(Math.round((Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))/(2*Math.PI)*1440+1440)/15)*15)%1440;if(m!=cur[drag]){cur[drag]=m;dial()}});
+document.addEventListener('pointerup',()=>drag=null);document.addEventListener('pointercancel',()=>drag=null);
+function go(n){const d=shift(date,n);if(d<=today){date=d;load()}}
+function save(){if(cur.s==null||cur.w==null||cur.s==cur.w)return alert('Set both times.');const span=(k,d,e)=>{const b=Date.parse(d+'T00:00Z')/60000,a=k=='nap'?b+e.s:b+e.w-len(e);return[a,a+len(e)]},me=span(kind,date,cur);
+  for(const k of['night','nap'])for(const d in D[k]){if(k==kind&&d==date)continue;const o=span(k,d,D[k][d]);if(me[0]<o[1]&&o[0]<me[1])return alert('Not saved. This overlaps the '+k+' of '+d+' ('+hm(D[k][d].s)+' to '+hm(D[k][d].w)+'). Change or delete one of them.')}
+  const end=new Date(date+'T00:00');end.setMinutes(kind=='nap'?cur.s+len(cur):cur.w);
+  if(end>new Date())return alert('Not saved. This '+kind+' ends in the future.');
+  if(kind=='nap'&&len(cur)>180&&!confirm('This nap is '+dur(len(cur))+'. Save it?'))return;
+  D[kind][date]={...cur};store();dial()}
+function del(){if(confirm('Delete this '+kind+'?')){delete D[kind][date];store();load()}}
+function cal(){
+  const[y,m]=month.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();
+  let h='<span></span>'.repeat(first);
+  for(let i=1;i<=n;i++){const d=month+'-'+pad(i),e=D.day[d]||{};h+=`<button onclick="openDay('${d}')" style="${e.duty?'background:'+COL[e.duty]+';color:#1C2143;font-weight:700;':''}${d==today?'outline:2px solid #F2B35E':''}">${i}<br>${e.duty||''}${e.note?' •':''}</button>`}
+  $('p1').innerHTML=`<div class="row"><button onclick="turn(-1)">‹</button><span style="text-align:center">${new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})}</span><button onclick="turn(1)">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<span>'+x+'</span>').join('')}${h}</div><p>Tap a date to open it. • has a note.</p>`;
+}
+function turn(n){const d=new Date(month+'-15T12:00');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);cal()}
+let sd,sduty;
+function openDay(d){sd=d;sduty=D.day[d]?.duty||'';$('sheet').innerHTML=`<h2>${new Date(d+'T12:00').toDateString()}</h2><div class="grid" id="types"></div><p>Note</p><textarea id="note"></textarea><button class="wide" style="background:#F2B35E;color:#1C2143" onclick="saveDay()">Save date</button><button class="wide" onclick="$('sheet').hidden=true">Close without saving</button>`;$('note').value=D.day[d]?.note||'';types();$('sheet').hidden=false}
+function types(){$('types').innerHTML=['','A','B','C'].map(t=>`<button onclick="sduty='${t}';types()" style="border:3px solid ${COL[t]||'#8C93C4'};${t==sduty?'background:'+(COL[t]||'#8C93C4')+';color:#1C2143':''}">${t?'Type '+t:'None'}</button>`).join('')}
+function saveDay(){const note=$('note').value.trim();if(sduty||note)D.day[sd]={duty:sduty,note};else delete D.day[sd];store();$('sheet').hidden=true;cal();dial()}
+function rem(){$('p2').innerHTML='<h2>Reminders</h2>'+['First','Second'].map((l,i)=>`<div class="row"><span>${l} <b style="font-size:24px;color:#F2B35E">${hm(D.t[i])}</b></span><button onclick="setT(${i},-15)">−</button><button onclick="setT(${i},15)">+</button></div>`).join('')+`<button class="wide" onclick="toggle()">${D.on?'Reminders are ON. Tap to turn off':'Reminders are OFF. Tap to turn on'}</button><p>Follows silent or vibrate mode. No reminder once last night is saved.</p>`}
+function setT(i,n){D.t[i]=(D.t[i]+n+1440)%1440;store();rem()}
+function toggle(){D.on=!D.on;if(D.on&&window.Android)Android.askNotify();store();rem()}
+function tabs(){const i=Math.round($('pages').scrollLeft/innerWidth);$('tab').innerHTML=['Sleep','Duty calendar','Reminders'].map((n,k)=>k==i?`<b style="color:#F2B35E">${n}</b>`:n).join(' · ')}
+function resume(){const now=iso(new Date());if(now!=today){today=date=now;month=now.slice(0,7);load();cal()}}
+$('pages').onscroll=tabs;load();cal();rem();tabs();store();
+</script>
