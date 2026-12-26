@@ -1,0 +1,6 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/widget_text" android:layout_width="match_parent"
+  android:layout_height="match_parent" android:gravity="center_vertical"
+  android:padding="16dp" android:text="SleepLog\nOpen to record sleep"
+  android:textColor="#EEF0FB" android:textSize="16sp"
+  android:background="#1C2143" />
