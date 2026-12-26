@@ -1,4 +1,7 @@
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+pluginManagement {
+  repositories { google(); mavenCentral(); gradlePluginPortal() }
+  plugins { id 'com.android.application' version '8.5.2' }
+}
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
 rootProject.name = "SleepLog"
 include ':app'
