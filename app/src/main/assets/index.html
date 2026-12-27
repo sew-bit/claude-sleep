@@ -23,7 +23,7 @@ const hm=m=>m==null?'--:--':pad(m/60|0)+':'+pad(m%60),len=e=>(e.w-e.s+1440)%1440
 function store(){localStorage.setItem('v2',JSON.stringify(D));window.Android&&Android.sync(Object.keys(D.night).join(),D.t[0],D.t[1],D.on)}
 function load(){open=false;drag=null;cur={...(D[kind][date]||{s:null,w:null})};dial()}
 function pt(m,r){const a=m/1440*2*Math.PI;return[180+r*Math.sin(a),180-r*Math.cos(a)]}
-function arc(e,c){if(e.s==null||e.w==null)return'';const a=pt(e.s,128),b=pt(e.w,128);return`<path d="M${a} A128 128 0 ${len(e)>720?1:0} 1 ${b}" fill="none" stroke="${c}" stroke-width="30"/>`}
+function arc(e,c,r=128,w=30){if(e.s==null||e.w==null)return'';const a=pt(e.s,r),b=pt(e.w,r);return`<path d="M${a} A${r} ${r} 0 ${len(e)>720?1:0} 1 ${b}" fill="none" stroke="${c}" stroke-width="${w}"/>`}
 function txt(y,t,s,c){return`<text x="180" y="${y}" font-size="${s}" fill="${c||'#EEF0FB'}" text-anchor="middle">${t}</text>`}
 function stats(){
   const iv=[];for(const k of['night','nap'])for(const d in D[k]){const e=D[k][d],base=Date.parse(d+'T00:00Z')/60000;const x=k=='nap'?base+e.s:base+e.w-len(e);iv.push([x,x+len(e)])}
@@ -41,9 +41,9 @@ function stats(){
 const locked=()=>!!D[kind][date]&&!open,color=()=>kind=='night'?'#F2B35E':'#5FD0C5';
 function face(){
   const c=color(),other=kind=='night'?'nap':'night';
-  let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c);
+  let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c,153,5);
   const radial=(m,r1,r2,col,w)=>{const a=pt(m,r1),b=pt(m,r2);return`<path d="M${a} L${b}" stroke="${col}" stroke-width="${w}"/>`};
-  const opt={s:D.ui.bed,w:D.ui.wake};if(D.ui.border)s+=arc(opt,'#B9E36B').replace('stroke-width="30"','stroke-width="5"');
+  const opt={s:D.ui.bed,w:D.ui.wake};if(D.ui.border)s+=arc(opt,'#B9E36B',161,3);
   if(D.ui.optimal)s+=radial(opt.s,108,158,'#B9E36B',3)+radial(opt.w,108,158,'#B9E36B',3);
   if(D.ui.now){const n=new Date();s+=radial(n.getHours()*60+n.getMinutes(),105,160,'#7CC4FF',3)}
   for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="#8C93C4"/>`;
