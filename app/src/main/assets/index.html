@@ -41,10 +41,11 @@ function stats(){
 const locked=()=>!!D[kind][date]&&!open,color=()=>kind=='night'?'#F2B35E':'#5FD0C5';
 function face(){
   const c=color(),other=kind=='night'?'nap':'night';
-  let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c,153,5);
+  let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c);
   const radial=(m,r1,r2,col,w)=>{const a=pt(m,r1),b=pt(m,r2);return`<path d="M${a} L${b}" stroke="${col}" stroke-width="${w}"/>`};
   const opt={s:D.ui.bed,w:D.ui.wake};if(D.ui.border)s+=arc(opt,'#B9E36B',161,3);
   if(D.ui.optimal)s+=radial(opt.s,108,158,'#B9E36B',3)+radial(opt.w,108,158,'#B9E36B',3);
+  s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},'#B9E36B',101,4);
   if(D.ui.now){const n=new Date();s+=radial(n.getHours()*60+n.getMinutes(),105,160,'#7CC4FF',3)}
   for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="#8C93C4"/>`;
   for(let h=0;h<24;h++){const hour=(h+18)%24,p=pt(hour*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="#B9BEE0" text-anchor="middle">${pad(hour)}</text>`}
@@ -98,7 +99,7 @@ function setT(i,n){D.t[i]=(D.t[i]+n+1440)%1440;store();rem()}
 function setOpt(k,n){D.ui[k]=(D.ui[k]+n+1440)%1440;store();rem();dial()}
 function setGoal(n){D.ui.goal=Math.max(240,Math.min(720,D.ui.goal+n));store();rem();dial()}
 function toggle(){D.on=!D.on;if(D.on&&window.Android)Android.askNotify();store();rem()}
-function tabs(){const i=Math.round($('pages').scrollLeft/innerWidth);$('tab').innerHTML=['Sleep','Duty calendar','Reminders'].map((n,k)=>k==i?`<b style="color:#F2B35E">${n}</b>`:n).join(' · ')}
+function tabs(){const i=Math.round($('pages').scrollLeft/innerWidth);$('tab').innerHTML=['Sleep','Duty calendar','⚙ Settings'].map((n,k)=>k==i?`<b style="color:#F2B35E">${n}</b>`:n).join(' · ')}
 function resume(){const now=iso(new Date());if(now!=today){today=date=now;month=now.slice(0,7);load();cal()}}
 $('pages').onscroll=tabs;load();cal();rem();tabs();store();
 </script>
