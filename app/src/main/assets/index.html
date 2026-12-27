@@ -22,7 +22,7 @@ let today=iso(new Date()),date=today,kind='night',cur,month=today.slice(0,7),dra
 const hm=m=>m==null?'--:--':pad(m/60|0)+':'+pad(m%60),len=e=>(e.w-e.s+1440)%1440,dur=m=>(m/60|0)+'h'+pad(Math.round(m%60));
 function store(){localStorage.setItem('v2',JSON.stringify(D));window.Android&&Android.sync(Object.keys(D.night).join(),D.t[0],D.t[1],D.on)}
 function load(){open=false;drag=null;cur={...(D[kind][date]||{s:null,w:null})};dial()}
-function pt(m,r){const a=m/1440*2*Math.PI;return[180+r*Math.sin(a),180-r*Math.cos(a)]}
+function pt(m,r){const a=(m+360)/1440*2*Math.PI;return[180+r*Math.sin(a),180-r*Math.cos(a)]}
 function arc(e,c,r=128,w=30){if(e.s==null||e.w==null)return'';const a=pt(e.s,r),b=pt(e.w,r);return`<path d="M${a} A${r} ${r} 0 ${len(e)>720?1:0} 1 ${b}" fill="none" stroke="${c}" stroke-width="${w}"/>`}
 function txt(y,t,s,c){return`<text x="180" y="${y}" font-size="${s}" fill="${c||'#EEF0FB'}" text-anchor="middle">${t}</text>`}
 function stats(){
@@ -47,13 +47,13 @@ function face(){
   if(D.ui.optimal)s+=radial(opt.s,108,158,'#B9E36B',3)+radial(opt.w,108,158,'#B9E36B',3);
   if(D.ui.now){const n=new Date();s+=radial(n.getHours()*60+n.getMinutes(),105,160,'#7CC4FF',3)}
   for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="#8C93C4"/>`;
-  for(let h=0;h<24;h++){const p=pt(h*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="#B9BEE0" text-anchor="middle">${pad(h)}</text>`}
+  for(let h=0;h<24;h++){const hour=(h+18)%24,p=pt(hour*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="#B9BEE0" text-anchor="middle">${pad(hour)}</text>`}
   if(!locked()&&!cur.none)for(const k of['s','w'])if(cur[k]!=null){const p=pt(cur[k],128);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#EEF0FB"/>`}
   if(drag)return s+txt(150,drag=='s'?'Sleep start':'Wake',18)+txt(205,hm(cur[drag]),52,c);
   const full=cur.s!=null&&cur.w!=null;
   return s+txt(138,new Date(date+'T12:00').toDateString().slice(0,10),17)+txt(182,full?dur(len(cur)):'--',38,c)+txt(212,cur.none?'No sleep':cur.s==null?'Tap ring: sleep start':hm(cur.s)+' to '+hm(cur.w),cur.s==null?13:20)+txt(238,cur.s!=null&&cur.w==null?'Tap ring: wake':'',13);
 }
-function minute(e){const r=$('dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return[(Math.round((Math.atan2(x,-y)/(2*Math.PI)*1440+1440)/15)*15)%1440,Math.hypot(x,y)*360/r.width]}
+function minute(e){const r=$('dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return[(Math.round((Math.atan2(x,-y)/(2*Math.PI)*1440+1080)/15)*15)%1440,Math.hypot(x,y)*360/r.width]}
 function down(e){
   if(locked())return;const[m,d]=minute(e);if(d<100||d>156)return;
   const near=k=>cur[k]!=null&&Math.min(len({s:cur[k],w:m}),len({s:m,w:cur[k]}))<=45;
