@@ -43,16 +43,15 @@ function face(){
   const c=color(),other=kind=='night'?'nap':'night';
   let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c);
   const radial=(m,r1,r2,col,w)=>{const a=pt(m,r1),b=pt(m,r2);return`<path d="M${a} L${b}" stroke="${col}" stroke-width="${w}"/>`};
-  const opt={s:D.ui.bed,w:D.ui.wake};if(D.ui.border)s+=arc(opt,'#B9E36B',161,3);
-  if(D.ui.optimal)s+=radial(opt.s,108,158,'#B9E36B',3)+radial(opt.w,108,158,'#B9E36B',3);
+  const opt={s:D.ui.bed,w:D.ui.wake};if(D.ui.border)s+=arc(opt,'#B9E36B',111,3);
+  if(D.ui.optimal)s+=radial(opt.s,92,118,'#B9E36B',3)+radial(opt.w,92,118,'#B9E36B',3);
   s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},'#B9E36B',101,4);
   if(D.ui.now){const n=new Date();s+=radial(n.getHours()*60+n.getMinutes(),105,160,'#7CC4FF',3)}
   for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="#8C93C4"/>`;
   for(let h=0;h<24;h++){const hour=(h+18)%24,p=pt(hour*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="#B9BEE0" text-anchor="middle">${pad(hour)}</text>`}
   if(!locked()&&!cur.none)for(const k of['s','w'])if(cur[k]!=null){const p=pt(cur[k],128);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#EEF0FB"/>`}
   if(drag)return s+txt(150,drag=='s'?'Sleep start':'Wake',18)+txt(205,hm(cur[drag]),52,c);
-  const full=cur.s!=null&&cur.w!=null;
-  return s+txt(138,new Date(date+'T12:00').toDateString().slice(0,10),17)+txt(182,full?dur(len(cur)):'--',38,c)+txt(212,cur.none?'No sleep':cur.s==null?'Tap ring: sleep start':hm(cur.s)+' to '+hm(cur.w),cur.s==null?13:20)+txt(238,cur.s!=null&&cur.w==null?'Tap ring: wake':'',13);
+  return s+txt(182,dur(D.ui.goal),42,'#B9E36B');
 }
 function minute(e){const r=$('dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return[(Math.round((Math.atan2(x,-y)/(2*Math.PI)*1440+1080)/15)*15)%1440,Math.hypot(x,y)*360/r.width]}
 function down(e){
@@ -64,7 +63,7 @@ function down(e){
 function pick(k){if(k==kind){open=true;if(cur.none)cur={s:null,w:null};dial()}else{kind=k;load()}}
 function dial(){
   const c=color();
-  $('p0').innerHTML=`<div class="row"><button onclick="go(-1)">‹</button><span style="text-align:center">${date==today?'Today':date}</span><button onclick="go(1)">›</button></div><svg id="dial" viewBox="0 0 360 360" style="touch-action:${locked()?'auto':'none'}" onpointerdown="down(event)">${face()}</svg><div class="row">${['night','nap'].map(k=>`<button style="flex:1;${k==kind?'background:'+c+';color:#1C2143':''}" onclick="pick('${k}')">${k=='night'?'Night':'Nap'}</button>`).join('')}</div>${locked()?'':`<button class="wide" style="background:${c};color:#1C2143;font-weight:700" onclick="save()">Save ${kind}</button>${kind=='night'?'<button class="wide" onclick="noSleep()">No sleep this night</button>':''}${D[kind][date]?'<button class="wide" onclick="del()">Delete this '+kind+'</button>':''}`}${stats()}`;
+  $('p0').innerHTML=`<div class="row"><button onclick="go(-1)">‹</button><span style="text-align:center">${date==today?'Today':date}</span><button onclick="go(1)">›</button></div><svg id="dial" viewBox="0 0 360 360" style="touch-action:${locked()?'auto':'none'}" onpointerdown="down(event)">${face()}</svg><div style="text-align:center;margin:-2px 0 6px;font-size:14px;color:#B9BEE0">${cur.none?'No sleep recorded':cur.s==null?'Tap ring: set sleep start':hm(cur.s)+' → '+hm(cur.w)}</div><div class="row">${['night','nap'].map(k=>`<button style="flex:1;${k==kind?'background:'+c+';color:#1C2143':''}" onclick="pick('${k}')">${k=='night'?'Night':'Nap'}</button>`).join('')}</div>${locked()?'':`<button class="wide" style="background:${c};color:#1C2143;font-weight:700" onclick="save()">Save ${kind}</button>${kind=='night'?'<button class="wide" onclick="noSleep()">No sleep this night</button>':''}${D[kind][date]?'<button class="wide" onclick="del()">Delete this '+kind+'</button>':''}`}${stats()}`;
 }
 document.addEventListener('pointermove',e=>{if(!drag)return;const m=minute(e)[0];if(m!=cur[drag]){cur[drag]=m;$('dial').innerHTML=face()}});
 const lift=()=>{if(drag){drag=null;dial()}};document.addEventListener('pointerup',lift);document.addEventListener('pointercancel',lift);
@@ -99,7 +98,7 @@ function setT(i,n){D.t[i]=(D.t[i]+n+1440)%1440;store();rem()}
 function setOpt(k,n){D.ui[k]=(D.ui[k]+n+1440)%1440;store();rem();dial()}
 function setGoal(n){D.ui.goal=Math.max(240,Math.min(720,D.ui.goal+n));store();rem();dial()}
 function toggle(){D.on=!D.on;if(D.on&&window.Android)Android.askNotify();store();rem()}
-function tabs(){const i=Math.round($('pages').scrollLeft/innerWidth);$('tab').innerHTML=['Sleep','Duty calendar','⚙ Settings'].map((n,k)=>k==i?`<b style="color:#F2B35E">${n}</b>`:n).join(' · ')}
+function tabs(){const i=Math.round($('pages').scrollLeft/innerWidth);$('tab').innerHTML=['Sleep','Duty calendar','⚙'].map((n,k)=>k==i?`<b style="color:#F2B35E">${n}</b>`:n).join(' · ')}
 function resume(){const now=iso(new Date());if(now!=today){today=date=now;month=now.slice(0,7);load();cal()}}
 $('pages').onscroll=tabs;load();cal();rem();tabs();store();
 </script>
