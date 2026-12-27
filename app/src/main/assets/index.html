@@ -23,7 +23,9 @@ const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),COL={A:'#
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const shift=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
 let D;try{D=JSON.parse(localStorage.getItem('v2'))}catch(e){}
-D=D||{night:{},nap:{},day:{},t:[420,540],on:false,ui:{now:true,optimal:true,border:true,theme:'dark',bed:1320,wake:360,goal:480},dayTypes:['A','B','C']};D.ui={now:true,optimal:true,border:true,theme:'dark',bed:1320,wake:360,goal:480,...D.ui};if(!Array.isArray(D.dayTypes))D.dayTypes=['A','B','C'];
+if(!D)D={night:{},nap:{},day:{},t:[420,540],on:false,ui:{}};
+D.ui=Object.assign({now:true,optimal:true,border:true,theme:'dark',bed:1320,wake:360,goal:480},D.ui||{});
+if(!Array.isArray(D.dayTypes))D.dayTypes=['A','B','C'];
 const TH={dark:{bg:'#1C2143',surf:'#151935',btn:'#2B3160',text:'#EEF0FB',muted:'#B9BEE0',border:'#8C93C4',ring:'#2B3160',green:'#B9E36B',red:'#F2B35E',blue:'#7CC4FF',nap:'#5FD0C5'},amoled:{bg:'#000000',surf:'#0A0A0A',btn:'#111111',text:'#FFFFFF',muted:'#666666',border:'#222222',ring:'#111111',green:'#00FF88',red:'#FF3333',blue:'#00FF88',nap:'#FF3333'}};
 function gc(k){return TH[D.ui.theme][k]}
 function applyTheme(){document.documentElement.style.setProperty('--bg',gc('bg'));document.documentElement.style.setProperty('--surf',gc('surf'));document.documentElement.style.setProperty('--btn',gc('btn'));document.documentElement.style.setProperty('--text',gc('text'));document.documentElement.style.setProperty('--muted',gc('muted'));document.documentElement.style.setProperty('--border',gc('border'));document.body.style.background=gc('bg');document.body.style.color=gc('text');}
@@ -91,7 +93,8 @@ function cal(){
   let h='<span></span>'.repeat(first);
   for(let i=1;i<=n;i++){const d=month+'-'+pad(i),e=D.day[d]||{};h+=`<button onclick="openDay('${d}')" style="${e.duty?'background:'+COL[e.duty]+';color:#1C2143;font-weight:700;':''}${d==today?'outline:2px solid #F2B35E':''}">${i}<br>${e.duty||''}${e.note?' •':''}</button>`}
   const ns=[];for(const d in D.day){const e=D.day[d];if(e.note&&!e.archived)ns.push({d,...e})}ns.sort((a,b)=>a.d<b.d?-1:1);
-  const nl=ns.length?`<div class="notes"><h3>Notes (${ns.length})</h3>${ns.map(n=>`<div class="note" ontouchstart="nts(event)" ontouchend="nte(event,'${n.d}')"><div class="meta"><span>${new Date(n.d+'T12:00').toDateString()}</span><span class="duty" style="border-color:${typeColor(n.duty)}">${n.duty||'—'}</span></div><p>${n.note}</p><div class="del">swipe right to archive</div></div>`).join('')</div>`:'';
+  const nl=ns.length?`<div class="notes"><h3>Notes (${ns.length})</h3>` + 
+ns.map(n=>`<div class="note" ontouchstart="nts(event)" ontouchend="nte(event,${n.d})"><div class="meta"><span>${new Date(n.d+'T12:00').toDateString()}</span><span class="duty" style="border-color:${typeColor(n.duty)}">${n.duty||'—'}</span></div><p>${n.note}</p><div class="del">swipe right to archive</div></div>`).join('') + `</div>` : '';
   $('p1').innerHTML=`<div class="row"><button onclick="turn(-1)">‹</button><span style="text-align:center">${new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})}</span><button onclick="turn(1)">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<span>'+x+'</span>').join('')}${h}</div><p>Tap a date to open it. • has a note.</p>${nl}`;
 }
 let nsx=0;
