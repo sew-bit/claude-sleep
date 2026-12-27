@@ -10,6 +10,12 @@ button,textarea{font:inherit;color:inherit;background:#2B3160;border:0;border-ra
 #dial{display:block;width:calc(100% + 28px);max-width:460px;margin:0 -14px;touch-action:none}
 #sheet{position:fixed;inset:0;background:#1C2143;padding:18px;overflow:auto}textarea{width:100%;height:160px;padding:10px}
 #tab{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:8px;background:#151935;font-size:13px}
+.notes{overflow-y:auto;max-height:320px;margin:10px 0}
+.note{background:#151935;border-radius:12px;padding:10px;margin:7px 0;display:flex;flex-direction:column;gap:7px;overflow-x:hidden}
+.note .meta{font-size:11px;color:#B9BEE0;display:flex;gap:12px}
+.note .duty{font-size:10px;padding:2px 8px;border-radius:8px;border:1px solid;color:#EEF0FB}
+.note p{margin:0;font-size:14px;white-space:pre-wrap;color:#EEF0FB}
+.note .del{font-size:11px;color:#B9BEE0;align-self:flex-end}
 </style>
 <div id="pages"><section id="p0"></section><section id="p1"></section><section id="p2"></section></div><div id="tab"></div><div id="sheet" hidden></div>
 <script>
@@ -17,7 +23,7 @@ const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0'),COL={A:'#
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const shift=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
 let D;try{D=JSON.parse(localStorage.getItem('v2'))}catch(e){}
-D=D||{night:{},nap:{},day:{},t:[420,540],on:false,ui:{now:true,optimal:true,border:true,bed:1320,wake:360,goal:480}};D.ui={now:true,optimal:true,border:true,bed:1320,wake:360,goal:480,...D.ui};
+D=D||{night:{},nap:{},day:{},t:[420,540],on:false,ui:{now:true,optimal:true,border:true,bed:1320,wake:360,goal:480},dayTypes:['A','B','C']};D.ui={now:true,optimal:true,border:true,bed:1320,wake:360,goal:480,...D.ui};if(!Array.isArray(D.dayTypes))D.dayTypes=['A','B','C'];
 let today=iso(new Date()),date=today,kind='night',cur,month=today.slice(0,7),drag=null,open=false,span=7;
 const hm=m=>m==null?'--:--':pad(m/60|0)+':'+pad(m%60),len=e=>(e.w-e.s+1440)%1440,dur=m=>(m/60|0)+'h'+pad(Math.round(m%60));
 function store(){localStorage.setItem('v2',JSON.stringify(D));window.Android&&Android.sync(Object.keys(D.night).join(),D.t[0],D.t[1],D.on)}
@@ -42,11 +48,12 @@ const locked=()=>!!D[kind][date]&&!open,color=()=>kind=='night'?'#F2B35E':'#5FD0
 function face(){
   const c=color(),other=kind=='night'?'nap':'night';
   let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="#2B3160" stroke-width="30"/>`+arc(D[other][date]||{},other=='nap'?'#5FD0C5':'#F2B35E')+arc(cur,c);
-  const radial=(m,r1,r2,col,w)=>{const a=pt(m,r1),b=pt(m,r2);return`<path d="M${a} L${b}" stroke="${col}" stroke-width="${w}"/>`};
-  const opt={s:D.ui.bed,w:D.ui.wake};if(D.ui.border)s+=arc(opt,'#B9E36B',111,3);
-  if(D.ui.optimal)s+=radial(opt.s,92,118,'#B9E36B',3)+radial(opt.w,92,118,'#B9E36B',3);
-  s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},'#B9E36B',101,4);
-  if(D.ui.now){const n=new Date();s+=radial(n.getHours()*60+n.getMinutes(),105,160,'#7CC4FF',3)}
+  const tick=(m,r1=121,r2=128,col,w=3)=>{const a=pt(m,r1),b=pt(m,r2);return`<path d="M${a} L${b}" stroke="${col}" stroke-width="${w}"/>`};
+  const opt={s:D.ui.bed,w:D.ui.wake};
+  if(D.ui.border)s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},'#B9E36B',128,3);
+  if(D.ui.optimal){s+=tick(opt.s,121,128,'#B9E36B',3);s+=tick(opt.w,121,128,'#B9E36B',3);}
+  s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},'#B9E36B',121,4);
+  if(D.ui.now){const n=new Date();s+=tick(n.getHours()*60+n.getMinutes(),121,128,'#7CC4FF',3)}
   for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="#8C93C4"/>`;
   for(let h=0;h<24;h++){const hour=(h+18)%24,p=pt(hour*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="#B9BEE0" text-anchor="middle">${pad(hour)}</text>`}
   if(!locked()&&!cur.none)for(const k of['s','w'])if(cur[k]!=null){const p=pt(cur[k],128);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#EEF0FB"/>`}
@@ -80,13 +87,24 @@ function cal(){
   const[y,m]=month.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();
   let h='<span></span>'.repeat(first);
   for(let i=1;i<=n;i++){const d=month+'-'+pad(i),e=D.day[d]||{};h+=`<button onclick="openDay('${d}')" style="${e.duty?'background:'+COL[e.duty]+';color:#1C2143;font-weight:700;':''}${d==today?'outline:2px solid #F2B35E':''}">${i}<br>${e.duty||''}${e.note?' •':''}</button>`}
-  $('p1').innerHTML=`<div class="row"><button onclick="turn(-1)">‹</button><span style="text-align:center">${new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})}</span><button onclick="turn(1)">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<span>'+x+'</span>').join('')}${h}</div><p>Tap a date to open it. • has a note.</p>`;
+  const ns=[];for(const d in D.day){const e=D.day[d];if(e.note&&!e.archived)ns.push({d,...e})}ns.sort((a,b)=>a.d<b.d?-1:1);
+  const nl=ns.length?`<div class="notes"><h3>Notes (${ns.length})</h3>${ns.map(n=>`<div class="note" ontouchstart="nts(event)" ontouchend="nte(event,'${n.d}')"><div class="meta"><span>${new Date(n.d+'T12:00').toDateString()}</span><span class="duty" style="border-color:${typeColor(n.duty)}">${n.duty||'—'}</span></div><p>${n.note}</p><div class="del">swipe right to archive</div></div>`).join('')</div>`:'';
+  $('p1').innerHTML=`<div class="row"><button onclick="turn(-1)">‹</button><span style="text-align:center">${new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})}</span><button onclick="turn(1)">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<span>'+x+'</span>').join('')}${h}</div><p>Tap a date to open it. • has a note.</p>${nl}`;
 }
+let nsx=0;
+function nts(e){nsx=e.changedTouches?e.changedTouches[0].clientX:e.clientX;}
+function nte(e,d){const ex=e.changedTouches?e.changedTouches[0].clientX:e.clientX;if(ex-nsx>80)archiveDay(d);}
+function archiveDay(d){if(!confirm('Archive this day note?'))return;D.day[d].archived=true;store();cal();}
 function turn(n){const d=new Date(month+'-15T12:00');d.setMonth(d.getMonth()+n);month=iso(d).slice(0,7);cal()}
 let sd,sduty;
 function openDay(d){sd=d;sduty=D.day[d]?.duty||'';$('sheet').innerHTML=`<h2>${new Date(d+'T12:00').toDateString()}</h2><div class="grid" id="types"></div><p>Note</p><textarea id="note"></textarea><button class="wide" style="background:#F2B35E;color:#1C2143" onclick="saveDay()">Save date</button><button class="wide" onclick="$('sheet').hidden=true">Close without saving</button>`;$('note').value=D.day[d]?.note||'';types();$('sheet').hidden=false}
-function types(){$('types').innerHTML=['','A','B','C'].map(t=>`<button onclick="sduty='${t}';types()" style="border:3px solid ${COL[t]||'#8C93C4'};${t==sduty?'background:'+(COL[t]||'#8C93C4')+';color:#1C2143':''}">${t?'Type '+t:'None'}</button>`).join('')}
+function typeColor(t){const i=D.dayTypes.indexOf(t);return i<0?'#8C93C4':(COL['ABC'[i%3]]||'#8C93C4');}
+function types(){$('types').innerHTML=[''].concat(D.dayTypes).map(t=>`<button onclick="sduty='${t}';types()" style="border:3px solid ${typeColor(t)};${t==sduty?'background:'+typeColor(t)+';color:#1C2143':''}">${t?'Type '+t:'None'}</button>`).join('')+` <button class="wide" onclick="editTypes()" style="font-size:11px;padding:4px 8px">✎ types</button>`}
 function saveDay(){const note=$('note').value.trim();if(sduty||note)D.day[sd]={duty:sduty,note};else delete D.day[sd];store();$('sheet').hidden=true;cal();dial()}
+function editTypes(){const list=D.dayTypes.map((t,i)=>`<div class="row"><input id="tn${i}" value="${t}"><button onclick="renameType(${i})" class="wide">Rename</button><button onclick="delType(${i})" class="wide" style="background:#F2B35E;color:#1C2143">Del</button></div>`).join('');$('sheet').innerHTML=`<h2>Day types</h2>${list}<p>Add new type</p><div class="row"><input id="newtype" placeholder="e.g. Gym"><button class="wide" onclick="addType()">Add</button></div><button class="wide" onclick="$('sheet').hidden=true">Close</button>`;$('sheet').hidden=false}
+function renameType(i){const v=$('tn'+i).value.trim();if(!v)return;D.dayTypes[i]=v;store();types();editTypes();}
+function delType(i){if(D.dayTypes.length<=1)return alert('Keep at least one type.');if(!confirm('Delete this type?'))return;D.dayTypes.splice(i,1);store();types();editTypes();cal();}
+function addType(){const v=$('newtype').value.trim();if(!v)return;if(D.dayTypes.includes(v))return alert('Type exists.');D.dayTypes.push(v);$('newtype').value='';store();types();editTypes();cal();}
 function rem(){$('p2').innerHTML='<h2>Settings</h2>'+['now','optimal','border'].map((k,i)=>`<button class="wide" onclick="D.ui.${k}=!D.ui.${k};store();rem();dial()">${['Current time line','Optimal sleep and wake lines','Optimal window outer line'][i]}: ${D.ui[k]?'ON':'OFF'}</button>`).join('')+`<div class="row"><span>Optimal sleep <b>${hm(D.ui.bed)}</b></span><button onclick="setOpt('bed',-15)">−</button><button onclick="setOpt('bed',15)">+</button></div><div class="row"><span>Optimal wake <b>${hm(D.ui.wake)}</b></span><button onclick="setOpt('wake',-15)">−</button><button onclick="setOpt('wake',15)">+</button></div><h2>Sleep target</h2><div class="row"><span>Goal per 24 hours <b>${dur(D.ui.goal)}</b></span><button onclick="setGoal(-15)">−</button><button onclick="setGoal(15)">+</button></div><p>Analysis needs at least 5 recorded nights for averages and 5 consecutive nights for regularity. Group comparisons need 3 nights in each group.</p><h2>Reminders</h2>`+['First','Second'].map((l,i)=>`<div class="row"><span>${l} <b style="font-size:24px;color:#F2B35E">${hm(D.t[i])}</b></span><button onclick="setT(${i},-15)">−</button><button onclick="setT(${i},15)">+</button></div>`).join('')+`<button class="wide" onclick="toggle()">${D.on?'Reminders are ON. Tap to turn off':'Reminders are OFF. Tap to turn on'}</button><p>Follows silent or vibrate mode. No reminder once last night is saved.</p><h2>Backup</h2><button class="wide" onclick="backup()">Save backup file</button><button class="wide" onclick="Android.restore()">Restore from backup</button><p>The file holds your sleep records and notes. Past sleep and analysis are on the Sleep page; use the date controls to review entries.</p>`}
 function backup(){Android.backup(JSON.stringify(D))}
 function restored(t){let x;try{x=JSON.parse(t)}catch(e){}
