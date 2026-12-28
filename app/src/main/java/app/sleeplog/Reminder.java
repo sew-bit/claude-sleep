@@ -80,6 +80,7 @@ public final class Reminder {
   public static final class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
       if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) schedule(context);
+      if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) { Notes.schedule(context); Notes.quick(context); }
     }
   }
 }

@@ -11,6 +11,22 @@ import android.webkit.*;
 public class MainActivity extends Activity {
   WebView w;
   String pending;
+  static MainActivity live;
+  @JavascriptInterface public String takeNotes() { return Notes.take(this); }
+  @JavascriptInterface public void notes(String rems, boolean quick) {
+    Reminder.prefs(this).edit().putString("rems", rems).putBoolean("quick", quick).apply();
+    Notes.schedule(this);
+    Notes.quick(this);
+  }
+  void js(String s) { w.post(() -> w.evaluateJavascript(s, null)); }
+  void openForm() {
+    if (!getIntent().getBooleanExtra("remind", false)) return;
+    getIntent().removeExtra("remind");
+    js("remForm()");
+  }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); openForm(); }
+  @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { Notes.quick(this); }
+  @Override protected void onDestroy() { if (live == this) live = null; super.onDestroy(); }
   @JavascriptInterface public void backup(String json) {
     pending = json;
     startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, "sleeplog-" + LocalDate.now() + ".json"), 2);
@@ -39,6 +55,10 @@ public class MainActivity extends Activity {
     w.getSettings().setDomStorageEnabled(true);
     w.setWebChromeClient(new WebChromeClient());
     w.addJavascriptInterface(this, "Android");
+    live = this;
+    w.setWebViewClient(new WebViewClient() {
+      @Override public void onPageFinished(WebView v, String url) { openForm(); }
+    });
     w.loadUrl("file:///android_asset/index.html");
     setContentView(w);
   }

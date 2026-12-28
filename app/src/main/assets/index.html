@@ -1,21 +1,26 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><meta charset="utf-8"><title>SleepLog</title><meta name="claude:search" content="Interactive mock-up of a redesigned sleep log app with a 24-hour dial, duty calendar with day and reminder notes, sleep analysis and settings. Uses made-up sample data in a dark navy style."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-html,body{margin:0;height:100%;background:var(--bg,#1C2143);color:var(--text,#EEF0FB);font:15px sans-serif}
-#pages{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}
-section{flex:0 0 100%;box-sizing:border-box;padding:12px 18px 40px;overflow-y:auto;scroll-snap-align:start}
-button,textarea{font:inherit;color:inherit;background:var(--btn,#2B3160);border:0;border-radius:12px;min-height:44px;box-sizing:border-box}
-.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row>span{flex:1}.row>button{min-width:60px}
-.wide{width:100%;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid div{background:var(--surf,#151935);border-radius:12px;padding:8px;font-size:12px}.grid b{display:block;font-size:20px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal button{padding:0;min-height:52px}
-#dial{display:block;width:calc(100% + 28px);max-width:460px;margin:0 -14px;touch-action:none}
-#sheet{position:fixed;inset:0;background:var(--bg,#1C2143);padding:18px;overflow:auto}textarea{width:100%;height:160px;padding:10px}
-#tab{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:8px;background:var(--surf,#151935);font-size:13px}
-.notes{overflow-y:auto;max-height:320px;margin:10px 0}
-.note{background:var(--surf,#151935);border-radius:12px;padding:10px;margin:7px 0;display:flex;flex-direction:column;gap:7px;overflow-x:hidden}
-.note .meta{font-size:11px;color:var(--muted,#B9BEE0);display:flex;gap:12px}
-.note .duty{font-size:10px;padding:2px 8px;border-radius:8px;border:1px solid;color:var(--text,#EEF0FB)}
-.note p{margin:0;font-size:14px;white-space:pre-wrap;color:var(--text,#EEF0FB)}
-.note .del{font-size:11px;color:var(--muted,#B9BEE0);align-self:flex-end}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--bg,#1C2143);color:var(--text,#EEF0FB);font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{display:flex;flex-direction:column}
+#mock{display:flex;gap:6px;padding:6px 10px;border-bottom:1px dashed var(--border)}#mock button{flex:1;font-size:11px;min-height:34px}
+#pages{flex:1;min-height:0;display:flex;overflow:hidden}
+section{flex:0 0 100%;box-sizing:border-box;padding:12px 16px 24px;overflow-y:auto;scroll-snap-align:start}
+button,textarea,input{font:inherit;color:inherit;background:var(--btn,#2B3160);border:0;border-radius:14px;min-height:48px;box-sizing:border-box}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.row>span{flex:1}.row>button{min-width:52px}button.row{padding:0 16px;text-align:left}
+.wide{width:100%;margin:6px 0}.quiet{background:none;border:1px solid var(--btn)}
+.seg{display:flex;gap:4px;padding:4px;margin:8px 0;background:var(--surf);border-radius:18px}.seg button{flex:1;background:none;min-height:42px}
+.times{display:flex;justify-content:center;gap:48px;text-align:center;font-size:12px;color:var(--muted)}.times b{display:block;font-size:28px;color:var(--text)}
+h2{font-size:22px;margin:22px 0 4px}h3{font-size:14px;color:var(--muted);margin:16px 0 6px}
+.card{background:var(--surf);border-radius:16px;padding:0 14px}
+.m{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0}.card .m+.m{border-top:1px solid var(--btn)}.m small{display:block;font-size:12px;color:var(--muted)}.m b{font-size:19px;white-space:nowrap}
+.fld{width:100%;padding:0 10px;margin:6px 0;color-scheme:dark}#shade{position:fixed;inset:0;background:#000c;padding:60px 12px}#shade>div{max-width:440px;margin:auto;padding:14px;border-radius:22px;background:#262626;color:#fff}#shade button,#shade input{background:#3a3a3a;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal button{padding:0;min-height:52px;border-radius:12px}
+#dial{display:block;width:calc(100% + 24px);max-width:440px;margin:0 -12px}
+#sheet{position:fixed;inset:0;background:var(--bg);padding:18px;overflow:auto}textarea{width:100%;height:160px;padding:10px}
+#tab{display:flex;gap:4px;padding:6px;background:var(--surf,#151935)}#tab button{flex:1;background:none;font-size:13px}
+.note{background:var(--surf);border-radius:14px;padding:12px;margin:8px 0}.note .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.note .duty{border:1px solid;border-radius:8px;padding:0 8px}.note p{margin:6px 0;white-space:pre-wrap}.note .del{font-size:11px;color:var(--muted);text-align:right}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;background:#EEF0FB;color:#1C2143;padding:12px;border-radius:12px}
 </style>
 <div id="pages"><section id="p0"></section><section id="p1"></section><section id="p2"></section></div><div id="tab"></div><div id="sheet" hidden></div>
 <script>
@@ -24,47 +29,69 @@ const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const shift=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
 let D;try{D=JSON.parse(localStorage.getItem('v2'))}catch(e){}
 if(!D)D={night:{},nap:{},day:{},t:[420,540],on:false,ui:{}};
-D.ui=Object.assign({now:true,optimal:true,border:true,theme:'dark',bed:1320,wake:360,goal:480},D.ui||{});
-if(!Array.isArray(D.dayTypes))D.dayTypes=['A','B','C'];
-const TH={dark:{bg:'#1C2143',surf:'#151935',btn:'#2B3160',text:'#EEF0FB',muted:'#B9BEE0',border:'#8C93C4',ring:'#2B3160',green:'#B9E36B',red:'#F2B35E',blue:'#7CC4FF',nap:'#5FD0C5'},amoled:{bg:'#000000',surf:'#0A0A0A',btn:'#111111',text:'#FFFFFF',muted:'#666666',border:'#222222',ring:'#111111',green:'#00FF88',red:'#FF3333',blue:'#00FF88',nap:'#FF3333'}};
+function norm(){D.ui=Object.assign({now:true,optimal:true,border:false,theme:'dark',bed:1320,wake:360,goal:480},D.ui||{});if(!Array.isArray(D.dayTypes))D.dayTypes=['A','B','C'];D.rem=D.rem||[]}
+norm();
+const TH={dark:{bg:'#1C2143',surf:'#151935',btn:'#2B3160',text:'#EEF0FB',muted:'#B9BEE0',border:'#8C93C4',ring:'#2B3160',green:'#B9E36B',red:'#F2B35E',blue:'#7CC4FF',nap:'#5FD0C5'},amoled:{bg:'#000000',surf:'#0A0A0A',btn:'#111111',text:'#FFFFFF',muted:'#666666',border:'#222222',ring:'#111111',green:'#00FF88',red:'#FF3333',blue:'#7CC4FF',nap:'#5FD0C5'}};
 function gc(k){return TH[D.ui.theme][k]}
 function applyTheme(){document.documentElement.style.setProperty('--bg',gc('bg'));document.documentElement.style.setProperty('--surf',gc('surf'));document.documentElement.style.setProperty('--btn',gc('btn'));document.documentElement.style.setProperty('--text',gc('text'));document.documentElement.style.setProperty('--muted',gc('muted'));document.documentElement.style.setProperty('--border',gc('border'));document.body.style.background=gc('bg');document.body.style.color=gc('text');}
 let today=iso(new Date()),date=today,kind='night',cur,month=today.slice(0,7),drag=null,open=false,span=7;
 const hm=m=>m==null?'--:--':pad(m/60|0)+':'+pad(m%60),len=e=>(e.w-e.s+1440)%1440,dur=m=>(m/60|0)+'h'+pad(Math.round(m%60));
-function store(){localStorage.setItem('v2',JSON.stringify(D));window.Android&&Android.sync(Object.keys(D.night).join(),D.t[0],D.t[1],D.on)}
+function store(){localStorage.setItem('v2',JSON.stringify(D));if(window.Android){Android.sync(Object.keys(D.night).join(),D.t[0],D.t[1],D.on);Android.notes(JSON.stringify(D.rem),!!D.ui.quick)}}
+const halo=true;let showArch=false;
+function note(m){alert(m)}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function quick(){D.ui.quick=!D.ui.quick;if(D.ui.quick&&window.Android)Android.askNotify();store();rem()}
+function inbox(){if(!window.Android)return;const a=JSON.parse(Android.takeNotes());if(!a.length)return;for(const x of a){const e=D.day[x.date]||{duty:''};e.note=e.note?e.note+'\n'+x.text:x.text;e.archived=false;D.day[x.date]=e;if(!$('sheet').hidden&&sd==x.date&&$('note'))$('note').value+='\n'+x.text}store();cal()}
+function arch(){const n=Object.keys(D.day).filter(d=>D.day[d].archived&&D.day[d].note).map(d=>({k:"'"+d+"'",d,t:D.day[d].note})).concat(D.rem.filter(r=>r.done).map(r=>({k:r.id,d:r.date,t:r.text})));return `<button class="wide quiet" onclick="showArch=!showArch;cal()">Archived (${n.length})</button>`+(showArch?n.map(x=>`<div class="note"><div class="meta">${new Date(x.d+'T12:00').toDateString()}</div><p>${esc(x.t)}</p><button class="wide" onclick="unarch(${x.k})">Restore</button></div>`).join(''):'')}
+function unarch(k){if(typeof k=='string')D.day[k].archived=false;else D.rem.find(r=>r.id==k).done=false;store();cal()}
+function rems(){const l=(D.rem||[]).filter(r=>!r.done).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return l.length?`<h3>Reminder notes (${l.length})</h3>`+l.map(r=>`<div class="note" ontouchstart="nts(event)" ontouchend="remDone(event,${r.id})"><div class="meta"><span>${new Date(r.date+'T12:00').toDateString()}</span><span>Reminds at ${r.time}</span></div><p>${r.text.replace(/</g,'&lt;')}</p><div class="del">swipe right to archive</div></div>`).join(''):''}
+function remDone(e,id){if(e.changedTouches[0].clientX-nsx<=80)return;D.rem.find(r=>r.id==id).done=true;store();cal()}
+function remForm(){$('sheet').innerHTML=`<h2>Reminder note</h2><p>Note</p><textarea id="rt"></textarea><p>Date</p><input class="fld" type="date" id="rd" min="${today}"><p>Time</p><input class="fld" type="time" id="rh"><button class="wide" style="background:${gc('red')};color:${gc('bg')}" onclick="remSave()">Save reminder</button><button class="wide" onclick="$('sheet').hidden=true">Close without saving</button>`;$('sheet').hidden=false}
+function remSave(){const text=$('rt').value.trim(),on=$('rd').value,time=$('rh').value;if(!text||!on||!time)return note('Add a note, date and time');if(new Date(on+'T'+time)<=new Date())return note('Choose a time in the future');(D.rem=D.rem||[]).push({id:Date.now(),date:on,time,text});$('sheet').hidden=true;store();cal();window.Android&&Android.askNotify()}
 function load(){open=false;drag=null;cur={...(D[kind][date]||{s:null,w:null})};dial()}
 function pt(m,r){const a=(m+360)/1440*2*Math.PI;return[180+r*Math.sin(a),180-r*Math.cos(a)]}
 function arc(e,c,r=128,w=30){if(e.s==null||e.w==null)return'';const a=pt(e.s,r),b=pt(e.w,r);return`<path d="M${a} A${r} ${r} 0 ${len(e)>720?1:0} 1 ${b}" fill="none" stroke="${c}" stroke-width="${w}"/>`}
 function txt(y,t,s,c){return`<text x="180" y="${y}" font-size="${s}" fill="${c||'#EEF0FB'}" text-anchor="middle">${t}</text>`}
 function stats(){
-  const iv=[];for(const k of['night','nap'])for(const d in D[k]){const e=D[k][d],base=Date.parse(d+'T00:00Z')/60000;const x=k=='nap'?base+e.s:base+e.w-len(e);iv.push([x,x+len(e)])}
-  const asleep=t=>iv.some(i=>t>=i[0]&&t<i[1]);
-  const days=[...Array(span)].map((_,i)=>shift(today,i-span+1)).filter(d=>D.night[d]);
-  const napd=d=>D.nap[d]?len(D.nap[d]):0,tot=d=>len(D.night[d])+napd(d),avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  let same=0,n=0,pairs=0;for(const d of days)if(days.includes(shift(d,1))){pairs++;const st=Date.parse(d+'T00:00Z')/60000-360;for(let t=st;t<st+1440;t+=5){n++;if(asleep(t)==asleep(t+1440))same++}}
-  const circ=a=>{let x=0,y=0;for(const d of a){const e=D.night[d],r=(e.w-len(e)/2)/1440*2*Math.PI;x+=Math.cos(r);y+=Math.sin(r)}return{a:Math.atan2(y,x),r:Math.min(1,Math.hypot(x,y)/a.length)}};
-  const isDuty=d=>D.day[shift(d,-1)]?.duty,slept=days.filter(d=>!D.night[d].none),duty=slept.filter(isDuty),other=slept.filter(d=>!isDuty(d));
-  let gap='--';if(duty.length>1&&other.length>1){const x=circ(duty).a-circ(other).a;gap=dur(Math.abs(Math.atan2(Math.sin(x),Math.cos(x)))/(2*Math.PI)*1440)}
-  const rec=[];for(const d in D.day){if(!D.day[d].duty)continue;const a=shift(d,1),b=shift(d,2);if(b<=today&&b>shift(today,-span)&&D.night[b])rec.push(napd(a)+len(D.night[b]))}
-  const v=slept.length>=5?circ(slept):null,tile=(a,b,count)=>`<div>${a}<b>${b}</b><small>${count}</small></div>`, enough=days.length>=5;
-  return`<div class="row"><span>Last ${span} days</span><button onclick="span=span==7?28:7;dial()">${span==7?'Show 28':'Show 7'}</button></div><div class="grid">${tile('Average sleep per 24 h',enough?dur(avg(days.map(tot))):'Need 5 recorded nights',days.length+' nights')}${tile('Shortfall below goal',enough?dur(days.reduce((x,d)=>x+Math.max(0,D.ui.goal-tot(d)),0)):'Need 5 recorded nights',days.length+' nights')}${tile('Regularity estimate',pairs>=4?Math.round(100*same/n)+'%':'Need 5 consecutive nights',pairs+' day pairs')}${tile('Sleep midpoint variation',v?'± '+dur(Math.sqrt(Math.max(0,-2*Math.log(v.r)))/(2*Math.PI)*1440):'Need 5 nights',slept.length+' nights')}${tile('Duty vs other midpoint gap',duty.length>=3&&other.length>=3?gap:'Need 3 nights in each group',(duty.length+' duty · '+other.length+' other'))}${tile('Recovery sleep after duty',rec.length>=3?dur(avg(rec)):'Need 3 events',rec.length+' events')}${tile('Recorded nights',days.length+' of '+span,'No sleep records excluded from duration averages')}</div>`;
-}
+const iv=[];for(const k of['night','nap'])for(const d in D[k]){const e=D[k][d],b=Date.parse(d+'T00:00Z')/60000,x=k=='nap'?b+e.s:b+e.w-len(e);iv.push([x,x+len(e)])}
+const asleep=t=>iv.some(i=>t>=i[0]&&t<i[1]),all=[...Array(span)].map((_,i)=>shift(today,i-span+1)),days=all.filter(d=>D.night[d]);
+const napd=d=>D.nap[d]?len(D.nap[d]):0,tot=d=>len(D.night[d])+napd(d),sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>sum(a)/a.length,G=D.ui.goal;
+let same=0,n=0,run=0,best=0;for(const d of all){run=D.night[d]?run+1:0;best=Math.max(best,run)}
+for(const d of days)if(days.includes(shift(d,1))){const st=Date.parse(d+'T00:00Z')/60000-360;for(let t=st;t<st+1440;t+=5){n++;if(asleep(t)==asleep(t+1440))same++}}
+const circ=(a,f=e=>e.w-len(e)/2)=>{let x=0,y=0;for(const d of a){const r=f(D.night[d])/1440*2*Math.PI;x+=Math.cos(r);y+=Math.sin(r)}return{a:Math.atan2(y,x),r:Math.min(1,Math.hypot(x,y)/a.length)}};
+const slept=days.filter(d=>!D.night[d].none),duty=slept.filter(d=>D.day[shift(d,-1)]?.duty),other=slept.filter(d=>!D.day[shift(d,-1)]?.duty);
+const time=f=>hm((Math.round(circ(slept,f).a/(2*Math.PI)*1440)+1440)%1440),mins=a=>dur(Math.abs(a)/(2*Math.PI)*1440);
+let inside=0,total=0;const W=len({s:D.ui.bed,w:D.ui.wake});for(const d of slept){const e=D.night[d];for(let t=0;t<len(e);t+=15){total+=15;if((e.s+t-D.ui.bed+2880)%1440<W)inside+=15}}
+const rec=[];for(const d in D.day){if(!D.day[d].duty)continue;const a=shift(d,1),b=shift(d,2);if(b<=today&&b>shift(today,-span)&&D.night[b])rec.push(napd(a)+len(D.night[b]))}
+const five=days.length>=5,s5=slept.length>=5,need=c=>'Needs 5 nights, has '+c;
+const row=(l,v,s)=>`<div class="m"><span>${l}<small>${s}</small></span><b>${v}</b></div>`,group=(t,r)=>`<h3>${t}</h3><div class="card">${r.join('')}</div>`;
+let gap='—';if(duty.length>=3&&other.length>=3){const x=circ(duty).a-circ(other).a;gap=mins(Math.atan2(Math.sin(x),Math.cos(x)))}
+return `<h2>Analysis</h2><div class="seg">${[7,28].map(v=>`<button style="${span==v?'background:var(--btn)':''}" onclick="span=${v};dial()">${v} days</button>`).join('')}</div>`
++group('Amount',[row('Average sleep per 24 h',five?dur(avg(days.map(tot))):'—',five?'Naps included':need(days.length)),
+row('Nights meeting goal',days.length?days.filter(d=>tot(d)>=G).length+' of '+days.length:'—','Goal '+dur(G)+', naps included'),
+row('Total shortfall',five?dur(sum(days.map(d=>Math.max(0,G-tot(d))))):'—',five?'Added up over recorded nights':need(days.length))])
++group('Timing',[row('Average bedtime and wake',s5?time(e=>e.s)+' – '+time(e=>e.w):'—',s5?'Night sleep only':need(slept.length)),
+row('Sleep inside optimal window',s5&&total?Math.round(100*inside/total)+'%':'—',s5?'Night sleep, '+hm(D.ui.bed)+'–'+hm(D.ui.wake):need(slept.length)),
+row('Regularity index',best>=5?Math.round(200*same/n-100):'—',best>=5?'100 = identical days':'Needs 5 nights in a row, has '+best),
+row('Midpoint variation',s5?'± '+mins(Math.sqrt(Math.max(0,-2*Math.log(circ(slept).r)))):'—',s5?'Night sleep only':need(slept.length))])
++group('Duty',[row('Duty vs other midpoint gap',gap,`Needs 3 each: ${duty.length} duty, ${other.length} other`),
+row('Recovery sleep after duty',rec.length>=3?dur(avg(rec)):'—',`Needs 3 events, has ${rec.length}`)])
++`<p style="font-size:12px;color:var(--muted)">${days.length} of ${span} nights recorded. “No sleep” nights count as 0 h.</p>`}
 const locked=()=>!!D[kind][date]&&!open,color=()=>kind=='night'?gc('red'):gc('nap');
 function face(){
-  const c=color(),other=kind=='night'?'nap':'night';
-  let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="${gc('ring')}" stroke-width="30"/>`+arc(D[other][date]||{},gc('nap'))+arc(cur,c);
-  const tick=(m,r1=121,r2=128,col,w=3)=>{const a=pt(m,r1),b=pt(m,r2);return`<path d="M${a} L${b}" stroke="${col}" stroke-width="${w}"/>`};
-  const opt={s:D.ui.bed,w:D.ui.wake};
-  if(D.ui.border)s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},gc('green'),128,3);
-  if(D.ui.optimal){s+=tick(opt.s,121,128,gc('green'),3);s+=tick(opt.w,121,128,gc('green'),3);}
-  s+=arc({s:opt.s,w:(opt.s+D.ui.goal)%1440},gc('green'),121,4);
-  if(D.ui.now){const n=new Date();s+=tick(n.getHours()*60+n.getMinutes(),121,128,gc('blue'),3)}
-  for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="${gc('border')}"/>`;
-  for(let h=0;h<24;h++){const hour=(h+18)%24,p=pt(hour*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="${gc('muted')}" text-anchor="middle">${pad(hour)}</text>`}
-  if(!locked()&&!cur.none)for(const k of['s','w'])if(cur[k]!=null){const p=pt(cur[k],128);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="${gc('text')}"/>`}
-  if(drag)return s+txt(150,drag=='s'?'Sleep start':'Wake',18)+txt(205,hm(cur[drag]),52,c);
-  return s+txt(182,dur(D.ui.goal),42,gc('green'));
-}
+const c=color(),other=kind=='night'?'nap':'night';
+let s=`<circle cx="180" cy="180" r="128" fill="none" stroke="${gc('ring')}" stroke-width="30"/>`+arc(D[other][date]||{},gc(other=='nap'?'nap':'red'))+arc(cur,c);
+for(let q=0;q<96;q++)s+=`<path d="M${pt(q*15,145)} L${pt(q*15,q%4?148:152)}" stroke="${gc('border')}"/>`;
+for(let h=0;h<24;h++){const p=pt(h*60,166);s+=`<text x="${p[0]}" y="${p[1]+4}" font-size="11" fill="${gc('muted')}" text-anchor="middle">${pad(h)}</text>`}
+const line=(d,col)=>(halo?`<path d="${d}" fill="none" stroke="${gc('bg')}" stroke-width="7"/>`:'')+`<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/>`,rad=m=>`M${pt(m,113)} L${pt(m,143)}`;
+const o={s:D.ui.bed,w:D.ui.wake},big=len(o)>720?1:0,ring=r=>`M${pt(o.s,r)} A${r} ${r} 0 ${big} 1 ${pt(o.w,r)}`,g=[ring(114.5)];
+if(D.ui.optimal)g.push(rad(o.s),rad(o.w));if(D.ui.border)g.push(ring(141.5));
+s+=line(g.join(' '),gc('green'));
+if(D.ui.now){const n=new Date();s+=line(rad(n.getHours()*60+n.getMinutes()),gc('blue'))}
+if(!locked()&&!cur.none)for(const k of['s','w'])if(cur[k]!=null){const p=pt(cur[k],128);s+=`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="${gc('text')}"/>`}
+if(drag)return s+txt(150,drag=='s'?'Sleep start':'Wake',18)+txt(205,hm(cur[drag]),52,c);
+const ok=cur.s!=null&&cur.w!=null;
+return s+txt(182,cur.none?'0h00':ok?dur(len(cur)):'—',50,c)+txt(208,(kind=='night'?'Night':'Nap')+' sleep',14,gc('muted'))+txt(236,'Goal '+dur(D.ui.goal),14,gc('green'))}
 function minute(e){const r=$('dial').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return[(Math.round((Math.atan2(x,-y)/(2*Math.PI)*1440+1080)/15)*15)%1440,Math.hypot(x,y)*360/r.width]}
 function down(e){
   if(locked())return;const[m,d]=minute(e);if(d<100||d>156)return;
@@ -74,9 +101,8 @@ function down(e){
 }
 function pick(k){if(k==kind){open=true;if(cur.none)cur={s:null,w:null};dial()}else{kind=k;load()}}
 function dial(){
-  const c=color();
-  $('p0').innerHTML=`<div class="row" style="justify-content:center;gap:16px;margin-bottom:8px"><svg viewBox="0 0 48 48" width="48" height="48" style="display:block"><circle cx="24" cy="24" r="22" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/><path d="M16 24 A8 8 0 1 0 32 24" fill="none" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/></svg><span style="text-align:center">${date==today?'Today':date}</span><button onclick="go(-1)">‹</button><button onclick="go(1)">›</button></div><svg id="dial" viewBox="0 0 360 360" style="touch-action:${locked()?'auto':'none'}" onpointerdown="down(event)">${face()}</svg><div style="text-align:center;margin:-2px 0 6px;font-size:14px;color:${gc('muted')}">${cur.none?'No sleep recorded':cur.s==null?'Tap ring: set sleep start':hm(cur.s)+' → '+hm(cur.w)}</div><div class="row">${['night','nap'].map(k=>`<button style="flex:1;${k==kind?'background:'+c+';color:'+gc('bg'):''}" onclick="pick('${k}')">${k=='night'?'Night':'Nap'}</button>`).join('')}</div>${locked()?'':`<button class="wide" style="background:${c};color:${gc('bg')};font-weight:700" onclick="save()">Save ${kind}</button>${kind=='night'?'<button class="wide" onclick="noSleep()">No sleep this night</button>':''}${D[kind][date]?'<button class="wide" onclick="del()">Delete this '+kind+'</button>':''}`}${stats()}`;
-}
+const c=color(),t=k=>cur.none||cur[k]==null?'--:--':hm(cur[k]);
+$('p0').innerHTML=`<div class="row"><svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 24 A8 8 0 1 0 32 24" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span style="font-size:20px;font-weight:600">${date==today?'Today':new Date(date+'T12:00').toDateString()}</span><button onclick="go(-1)">‹</button><button onclick="go(1)">›</button></div><svg id="dial" viewBox="0 0 360 360" style="touch-action:${locked()?'auto':'none'}" onpointerdown="down(event)">${face()}</svg><div style="text-align:center;font-size:17px;margin-bottom:6px;color:${gc('muted')}">${cur.none?'No sleep recorded':cur.s==null?'Tap ring: set sleep start':hm(cur.s)+' → '+hm(cur.w)}</div><div class="seg">${['night','nap'].map(k=>`<button style="${k==kind?'background:'+c+';color:'+gc('bg')+';font-weight:700':'color:'+gc(k=='night'?'red':'nap')}" onclick="pick('${k}')">${k=='night'?'Night':'Nap'}</button>`).join('')}</div>${locked()?'':`<button class="wide" style="background:${c};color:${gc('bg')};font-weight:700" onclick="save()">Save ${kind}</button>${kind=='night'?'<button class="wide quiet" onclick="noSleep()">No sleep this night</button>':''}${D[kind][date]?'<button class="wide quiet" onclick="del()">Delete this '+kind+'</button>':''}`}${stats()}`}
 document.addEventListener('pointermove',e=>{if(!drag)return;const m=minute(e)[0];if(m!=cur[drag]){cur[drag]=m;$('dial').innerHTML=face()}});
 const lift=()=>{if(drag){drag=null;dial()}};document.addEventListener('pointerup',lift);document.addEventListener('pointercancel',lift);
 function go(n){const d=shift(date,n);if(d<=today){date=d;load()}}
@@ -91,11 +117,11 @@ function del(){if(confirm('Delete this '+kind+'?')){delete D[kind][date];store()
 function cal(){
   const[y,m]=month.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();
   let h='<span></span>'.repeat(first);
-  for(let i=1;i<=n;i++){const d=month+'-'+pad(i),e=D.day[d]||{};h+=`<button onclick="openDay('${d}')" style="${e.duty?'background:'+COL[e.duty]+';color:#1C2143;font-weight:700;':''}${d==today?'outline:2px solid #F2B35E':''}">${i}<br>${e.duty||''}${e.note?' •':''}</button>`}
+  for(let i=1;i<=n;i++){const d=month+'-'+pad(i),e=D.day[d]||{};h+=`<button onclick="openDay('${d}')" style="${e.duty?'background:'+typeColor(e.duty)+';color:#1C2143;font-weight:700;':''}${d==today?'outline:2px solid #F2B35E':''}">${i}<br>${e.duty||''}${e.note&&!e.archived?' •':''}${(D.rem||[]).some(r=>r.date==d&&!r.done)?' ◆':''}</button>`}
   const ns=[];for(const d in D.day){const e=D.day[d];if(e.note&&!e.archived)ns.push({d,...e})}ns.sort((a,b)=>a.d<b.d?-1:1);
   const nl=ns.length?`<div class="notes"><h3>Notes (${ns.length})</h3>` + 
-ns.map(n=>`<div class="note" ontouchstart="nts(event)" ontouchend="nte(event,${n.d})"><div class="meta"><span>${new Date(n.d+'T12:00').toDateString()}</span><span class="duty" style="border-color:${typeColor(n.duty)}">${n.duty||'—'}</span></div><p>${n.note}</p><div class="del">swipe right to archive</div></div>`).join('') + `</div>` : '';
-  $('p1').innerHTML=`<div class="row"><button onclick="turn(-1)">‹</button><span style="text-align:center">${new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})}</span><button onclick="turn(1)">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<span>'+x+'</span>').join('')}${h}</div><p>Tap a date to open it. • has a note.</p>${nl}`;
+ns.map(n=>`<div class="note" ontouchstart="nts(event)" ontouchend="nte(event,'${n.d}')"><div class="meta"><span>${new Date(n.d+'T12:00').toDateString()}</span><span class="duty" style="border-color:${typeColor(n.duty)}">${n.duty||'—'}</span></div><p>${esc(n.note)}</p><div class="del">swipe right to archive</div></div>`).join('') + `</div>` : '';
+  $('p1').innerHTML=`<div class="row"><button onclick="turn(-1)">‹</button><span style="text-align:center">${new Date(y,m-1,1).toLocaleString('en',{month:'long',year:'numeric'})}</span><button onclick="turn(1)">›</button></div><div class="cal">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<span>'+x+'</span>').join('')}${h}</div><p>${D.dayTypes.map(t=>`<span style="margin-right:14px;color:${typeColor(t)}">● ${t}</span>`).join('')}</p><p>Tap a date to open it. • day note, ◆ reminder.</p><button class="wide" onclick="remForm()">+ Reminder note</button>${rems()}${nl}${arch()}`;
 }
 let nsx=0;
 function nts(e){nsx=e.changedTouches?e.changedTouches[0].clientX:e.clientX;}
@@ -106,24 +132,32 @@ let sd,sduty;
 function openDay(d){sd=d;sduty=D.day[d]?.duty||'';$('sheet').innerHTML=`<h2>${new Date(d+'T12:00').toDateString()}</h2><div class="grid" id="types"></div><p>Note</p><textarea id="note"></textarea><button class="wide" style="background:${gc('red')};color:${gc('bg')}" onclick="saveDay()">Save date</button><button class="wide" onclick="$('sheet').hidden=true">Close without saving</button>`;$('note').value=D.day[d]?.note||'';types();$('sheet').hidden=false}
 function typeColor(t){const i=D.dayTypes.indexOf(t);return i<0?'#8C93C4':(COL['ABC'[i%3]]||'#8C93C4');}
 function types(){$('types').innerHTML=[''].concat(D.dayTypes).map(t=>`<button onclick="sduty='${t}';types()" style="border:3px solid ${typeColor(t)};${t==sduty?'background:'+typeColor(t)+';color:#1C2143':''}">${t?'Type '+t:'None'}</button>`).join('')+` <button class="wide" onclick="editTypes()" style="font-size:11px;padding:4px 8px">✎ types</button>`}
-function saveDay(){const note=$('note').value.trim();if(sduty||note)D.day[sd]={duty:sduty,note};else delete D.day[sd];store();$('sheet').hidden=true;cal();dial()}
+function saveDay(){const note=$('note').value.trim();const o=D.day[sd];if(sduty||note)D.day[sd]={duty:sduty,note,archived:!!(o?.archived&&o.note==note)};else delete D.day[sd];store();$('sheet').hidden=true;cal();dial()}
 function editTypes(){const list=D.dayTypes.map((t,i)=>`<div class="row"><input id="tn${i}" value="${t}"><button onclick="renameType(${i})" class="wide">Rename</button><button onclick="delType(${i})" class="wide" style="background:#F2B35E;color:#1C2143">Del</button></div>`).join('');$('sheet').innerHTML=`<h2>Day types</h2>${list}<p>Add new type</p><div class="row"><input id="newtype" placeholder="e.g. Gym"><button class="wide" onclick="addType()">Add</button></div><button class="wide" onclick="$('sheet').hidden=true">Close</button>`;$('sheet').hidden=false}
-function renameType(i){const v=$('tn'+i).value.trim();if(!v)return;D.dayTypes[i]=v;store();types();editTypes();}
+function renameType(i){const v=$('tn'+i).value.trim();if(!v)return;const old=D.dayTypes[i];if(v!=old&&D.dayTypes.includes(v))return alert('Type exists.');for(const d in D.day)if(D.day[d].duty==old)D.day[d].duty=v;D.dayTypes[i]=v;store();cal();dial();types();editTypes();}
 function delType(i){if(D.dayTypes.length<=1)return alert('Keep at least one type.');if(!confirm('Delete this type?'))return;D.dayTypes.splice(i,1);store();types();editTypes();cal();}
 function addType(){const v=$('newtype').value.trim();if(!v)return;if(D.dayTypes.includes(v))return alert('Type exists.');D.dayTypes.push(v);$('newtype').value='';store();types();editTypes();cal();}
-function rem(){$('p2').innerHTML='<h2>Settings</h2>'+['now','optimal','border'].map((k,i)=>`<button class="wide" onclick="D.ui.${k}=!D.ui.${k};store();rem();dial()">${['Current time line','Optimal sleep and wake lines','Optimal window outer line'][i]}: ${D.ui[k]?'ON':'OFF'}</button>`).join('')+` <button class="wide" onclick="D.ui.theme=D.ui.theme=='dark'?'amoled':'dark';store();applyTheme();rem();dial()">Theme: ${D.ui.theme=='dark'?'Dark':'AMOLED black'}</button>`+`<div class="row"><span>Optimal sleep <b>${hm(D.ui.bed)}</b></span><button onclick="setOpt('bed',-15)">−</button><button onclick="setOpt('bed',15)">+</button></div><div class="row"><span>Optimal wake <b>${hm(D.ui.wake)}</b></span><button onclick="setOpt('wake',-15)">−</button><button onclick="setOpt('wake',15)">+</button></div><h2>Sleep target</h2><div class="row"><span>Goal per 24 hours <b>${dur(D.ui.goal)}</b></span><button onclick="setGoal(-15)">−</button><button onclick="setGoal(15)">+</button></div><p>Analysis needs at least 5 recorded nights for averages and 5 consecutive nights for regularity. Group comparisons need 3 nights in each group.</p><h2>Reminders</h2>`+['First','Second'].map((l,i)=>`<div class="row"><span>${l} <b style="font-size:24px;color:${gc('red')}">${hm(D.t[i])}</b></span><button onclick="setT(${i},-15)">−</button><button onclick="setT(${i},15)">+</button></div>`).join('')+`<button class="wide" onclick="toggle()">${D.on?'Reminders are ON. Tap to turn off':'Reminders are OFF. Tap to turn on'}</button><p>Follows silent or vibrate mode. No reminder once last night is saved.</p><h2>Backup</h2><button class="wide" onclick="backup()">Save backup file</button><button class="wide" onclick="Android.restore()">Restore from backup</button><p>The file holds your sleep records and notes. Past sleep and analysis are on the Sleep page; use the date controls to review entries.</p>`}
+function rem(){
+const sw=(l,v,j)=>`<button class="wide row" onclick="${j}"><span>${l}</span><b style="color:${v?gc('green'):gc('muted')}">${v?'On':'Off'}</b></button>`;
+const step=(l,v,j)=>`<div class="row"><span>${l}<br><b style="font-size:22px">${v}</b></span><button onclick="${j}-15)">−</button><button onclick="${j}15)">+</button></div>`;
+$('p2').innerHTML='<h2>Dial</h2>'+['now','optimal','border'].map((k,i)=>sw(['Current time line','Optimal sleep and wake lines','Optimal window outer line'][i],D.ui[k],`D.ui.${k}=!D.ui.${k};rem();dial()`)).join('')
++`<div class="seg">${[['dark','Dark'],['amoled','AMOLED black']].map(([v,l])=>`<button style="${D.ui.theme==v?'background:var(--btn)':''}" onclick="D.ui.theme='${v}';applyTheme();rem();cal();dial()">${l}</button>`).join('')}</div>`
++step('Optimal sleep',hm(D.ui.bed),"setOpt('bed',")+step('Optimal wake',hm(D.ui.wake),"setOpt('wake',")
++'<h2>Sleep target</h2>'+step('Goal per 24 hours',dur(D.ui.goal),'setGoal(')
++'<p>Averages need 5 recorded nights. Regularity needs 5 nights in a row. Duty comparison needs 3 nights in each group.</p><h2>Reminders</h2>'
++step('First',hm(D.t[0]),'setT(0,')+step('Second',hm(D.t[1]),'setT(1,')+sw('Reminders',D.on,'toggle()')+sw('Quick note in notifications',D.ui.quick,'quick()')
++'<p>Follows silent or vibrate mode. No reminder once last night is saved.</p><h2>Backup</h2><button class="wide" onclick="backup()">Save backup file</button><button class="wide" onclick="Android.restore()">Restore from backup</button><p>The file holds your sleep records and notes.</p>'}
 function backup(){Android.backup(JSON.stringify(D))}
 function restored(t){let x;try{x=JSON.parse(t)}catch(e){}
   if(!x||!x.night||!x.nap||!x.day||!Array.isArray(x.t))return alert('This is not a Sleep Log backup.');
   if(!confirm('Replace everything in the app with this backup?'))return;
-  for(const d in x.day)if(!COL[x.day[d].duty])x.day[d].duty='';
-  D=x;store();load();cal();rem();alert('Restored.')}
+    D=x;norm();applyTheme();store();load();cal();rem();alert('Restored.')}
 function setT(i,n){D.t[i]=(D.t[i]+n+1440)%1440;store();rem()}
 function setOpt(k,n){D.ui[k]=(D.ui[k]+n+1440)%1440;store();rem();dial()}
 function setGoal(n){D.ui.goal=Math.max(240,Math.min(720,D.ui.goal+n));store();rem();dial()}
 function toggle(){D.on=!D.on;if(D.on&&window.Android)Android.askNotify();store();rem()}
-function tabs(){const i=Math.round($('pages').scrollLeft/innerWidth);$('tab').innerHTML=['Sleep','Duty calendar','⚙'].map((n,k)=>k==i?`<b style="color:#F2B35E">${n}</b>`:n).join(' · ')}
-function resume(){const now=iso(new Date());if(now!=today){today=date=now;month=now.slice(0,7);load();cal()}}
-applyTheme();$('pages').onscroll=tabs;load();cal();rem();tabs();store();
+function tabs(){const P=$('pages'),i=Math.round(P.scrollLeft/P.clientWidth);$('tab').innerHTML=['Sleep','Duty calendar','Settings'].map((n,k)=>`<button style="${k==i?'background:var(--btn);color:#F2B35E;font-weight:700':''}" onclick="$('pages').scrollTo({left:${k}*$('pages').clientWidth})">${n}</button>`).join('')}
+function resume(){inbox();const now=iso(new Date());if(now!=today){today=date=now;month=now.slice(0,7);load();cal()}}
+applyTheme();$('pages').onscroll=tabs;load();cal();rem();tabs();store();inbox();
 </script>
 
